@@ -1,14 +1,14 @@
 package com.codurance.training.tasks;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PipedInputStream;
-import java.io.PipedOutputStream;
-import java.io.PrintWriter;
+import com.codurance.training.tasks.adapters.TaskListAdapter;
+import com.codurance.training.tasks.entities.TaskList;
+import com.codurance.training.tasks.io.TaskListConsole;
+import com.codurance.training.tasks.usecases.*;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import java.io.*;
 
 import static java.lang.System.lineSeparator;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -27,7 +27,16 @@ public final class ApplicationTest {
     public ApplicationTest() throws IOException {
         BufferedReader in = new BufferedReader(new InputStreamReader(new PipedInputStream(inStream)));
         PrintWriter out = new PrintWriter(new PipedOutputStream(outStream), true);
-        TaskListConsole taskListApp = new TaskListConsole(in, out, new TaskList());
+        
+        TaskList taskList = new TaskList();
+        CheckTaskUseCase check = new CheckTaskUseCase(taskList);
+        UncheckTaskUseCase uncheck = new UncheckTaskUseCase(taskList);
+        AddTaskUseCase addTask = new AddTaskUseCase(taskList);
+        AddProjectUseCase addProject = new AddProjectUseCase(taskList);
+        GetProjectsUseCase getProjects = new GetProjectsUseCase(taskList);
+        TaskListAdapter adapter = new TaskListAdapter(check, uncheck, addTask, addProject, getProjects);
+
+        TaskListConsole taskListApp = new TaskListConsole(in, out, adapter);
         applicationThread = new Thread(taskListApp);
     }
 

@@ -1,17 +1,17 @@
-package com.codurance.training.tasks;
+package com.codurance.training.tasks.entities;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public final class Project {
-    private final String name;
+    private final ProjectName name;
     private final List<Task> tasks = new ArrayList<>();
 
-    public Project(String name) {
+    public Project(ProjectName name) {
         this.name = name;
     }
 
-    public String getName() {
+    public ProjectName getName() {
         return name;
     }
 
@@ -23,9 +23,9 @@ public final class Project {
         tasks.add(task);
     }
 
-    public Task findTaskById(long id) {
+    public Task findTaskById(TaskId id) {
         for (Task task : tasks) {
-            if (task.getId() == id) {
+            if (task.getId().value() == id.value()) {
                 return task;
             }
         }
